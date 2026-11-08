@@ -3,6 +3,8 @@ import { DisplaySettings } from "../../../../interface/player_settings";
 import { KICK_SELECTORS } from "../kick/kick_selectors";
 
 let FONT_SIZE_SCALE = 1 / 1;
+// Emotes are drawn larger than the text so they stay recognizable.
+let EMOTE_SCALE = 1.4;
 // A thick outer outline (the stroke is painted under the fill) plus a soft
 // glow keeps danmaku readable on bright scenes, where Douyu's 1px halo fades.
 // The stroke is in em so it scales with the font size setting: 2px at Kick's
@@ -25,12 +27,13 @@ function removeSelectedChildElements(children: NodeListOf<Element>): void {
 function setStyleForSelectedChildElements(
   children: NodeListOf<Element>,
   styleAttributes: { [key: string]: string },
+  priority = "",
 ): void {
   for (let i = children.length - 1; i >= 0; i--) {
     let child = children.item(i) as HTMLElement;
     for (let styleName in styleAttributes) {
       let styleValue = styleAttributes[styleName];
-      child.style.setProperty(styleName, styleValue);
+      child.style.setProperty(styleName, styleValue, priority);
     }
   }
 }
@@ -156,7 +159,7 @@ export class YouTubeChatContentBuilder implements ChatContentBuilder {
     );
     setStyleForSelectedChildElements(
       template.content.querySelectorAll(".emoji"),
-      getHeightStyles(displaySettings.fontSize),
+      getHeightStyles(displaySettings.fontSize * EMOTE_SCALE),
     );
     setStyleForSelectedChildElements(
       template.content.querySelectorAll("#author-photo > img"),
@@ -322,7 +325,21 @@ export class TwitchChatContentBuilder implements ChatContentBuilder {
     );
     setStyleForSelectedChildElements(
       template.content.querySelectorAll(".chat-line__message--emote"),
-      getHeightStyles(displaySettings.fontSize),
+      getHeightStyles(displaySettings.fontSize * EMOTE_SCALE),
+    );
+    // Twitch wraps each emote in a button and boxes sized to the chat line,
+    // one of them with !important, and caps the image at max-width/max-height:
+    // 100%. Size the whole chain, as important to win over those rules.
+    setStyleForSelectedChildElements(
+      template.content.querySelectorAll(
+        ".chat-line__message--emote-button, .chat-line__message--emote-button *",
+      ),
+      {
+        ...getHeightStyles(displaySettings.fontSize * EMOTE_SCALE),
+        "max-width": "none",
+        "max-height": "none",
+      },
+      "important",
     );
     // Remove timestamp
     removeSelectedChildElements(
@@ -383,7 +400,7 @@ export class Twitch7tvChatContentBuilder implements ChatContentBuilder {
     );
     setStyleForSelectedChildElements(
       template.content.querySelectorAll(".seventv-chat-emote"),
-      getHeightStyles(displaySettings.fontSize),
+      getHeightStyles(displaySettings.fontSize * EMOTE_SCALE),
     );
     return template.innerHTML;
   }
@@ -391,8 +408,6 @@ export class Twitch7tvChatContentBuilder implements ChatContentBuilder {
 
 export class KickChatContentBuilder implements ChatContentBuilder {
   private static COLON_REPLACER = />:&nbsp;<\//;
-  // Emotes are drawn larger than the text so they stay recognizable.
-  private static EMOTE_SCALE = 1.4;
 
   public extractContent(content: string): string {
     let template = document.createElement("template");
@@ -493,7 +508,7 @@ export class KickChatContentBuilder implements ChatContentBuilder {
       ),
       {
         ...getHeightStyles(
-          displaySettings.fontSize * KickChatContentBuilder.EMOTE_SCALE,
+          displaySettings.fontSize * EMOTE_SCALE,
         ),
         "max-width": "none",
       },

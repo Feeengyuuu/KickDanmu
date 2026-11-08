@@ -19,7 +19,7 @@ import {
   ControlPanelOneTimeAttacher,
 } from "./control_panel_attacher";
 import { DanmakuCanvasController } from "./danmaku_canvas/danmaku_canvas_controller";
-import { ChatPacingSettings } from "./danmaku_profile";
+import { ChatPacingSettings, LIVE_DANMAKU_PROFILE } from "./danmaku_profile";
 
 export class PlayerController {
   public static createYouTubeChat(
@@ -47,6 +47,7 @@ export class PlayerController {
         playerSettings,
         blockPatternTester,
         new YouTubeChatContentBuilder(),
+        LIVE_DANMAKU_PROFILE.transformDisplaySettings,
       ),
       YouTubeChatWindowToggler.create(
         chatWindowContainers,
@@ -55,6 +56,8 @@ export class PlayerController {
       controlPanel,
       ControlPanelOneTimeAttacher.create(controlPanel, anchorButtonElement),
       new OnPageChatPool(chatContainer, blockPatternTester),
+      LIVE_DANMAKU_PROFILE.followPlaybackRate,
+      LIVE_DANMAKU_PROFILE.chatPacing,
     );
   }
 
@@ -82,11 +85,14 @@ export class PlayerController {
         playerSettings,
         blockPatternTester,
         new TwitchChatContentBuilder(),
+        LIVE_DANMAKU_PROFILE.transformDisplaySettings,
       ),
       NoopChatWindowToggler.create(),
       controlPanel,
       ControlPanelOneTimeAttacher.create(controlPanel, anchorButtonElement),
       new OnPageChatPool(chatContainer, blockPatternTester),
+      LIVE_DANMAKU_PROFILE.followPlaybackRate,
+      LIVE_DANMAKU_PROFILE.chatPacing,
     );
   }
 
@@ -114,11 +120,14 @@ export class PlayerController {
         playerSettings,
         blockPatternTester,
         new Twitch7tvChatContentBuilder(),
+        LIVE_DANMAKU_PROFILE.transformDisplaySettings,
       ),
       NoopChatWindowToggler.create(),
       controlPanel,
       ControlPanelOneTimeAttacher.create(controlPanel, anchorButtonElement),
       new OnPageChatPool(chatContainer, blockPatternTester),
+      LIVE_DANMAKU_PROFILE.followPlaybackRate,
+      LIVE_DANMAKU_PROFILE.chatPacing,
     );
   }
 

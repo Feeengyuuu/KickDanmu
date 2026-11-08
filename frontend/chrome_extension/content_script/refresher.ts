@@ -1,5 +1,6 @@
 import { PlayerSettings } from "../../../interface/player_settings";
 import { GlobalDocuments } from "./common/global_documents";
+import { createDanmakuOverlay } from "./danmaku_canvas/danmaku_overlay";
 import { KICK_CHAT_ELEMENT_INDEX, KickAssembler } from "./kick/kick_assembler";
 import { PlayerController } from "./player_controller";
 
@@ -33,6 +34,7 @@ export class YouTubeAssembler implements Assembler {
   private iframeDocument: Document;
   private chatWindowContainer1: HTMLElement;
   private chatWindowContainer2: HTMLElement;
+  private overlay: HTMLDivElement;
   private playController: PlayerController;
 
   public constructor(private playerSettings: PlayerSettings) {}
@@ -69,9 +71,10 @@ export class YouTubeAssembler implements Assembler {
   }
 
   public assemble(): void {
+    this.overlay = createDanmakuOverlay(this.canvas);
     this.playController = PlayerController.createYouTubeChat(
       this.video,
-      this.canvas,
+      this.overlay,
       this.anchorButtonElement,
       this.chatContainer,
       [this.chatWindowContainer1, this.chatWindowContainer2],
@@ -85,6 +88,8 @@ export class YouTubeAssembler implements Assembler {
       this.playController.remove();
       this.playController = undefined;
     }
+    this.overlay?.remove();
+    this.overlay = undefined;
   }
 }
 
@@ -94,6 +99,7 @@ export class TwitchAssembler implements Assembler {
   private video: HTMLVideoElement;
   private chatContainer: Element;
   private anchorButtonElement: Element;
+  private overlay: HTMLDivElement;
   private playController: PlayerController;
 
   public constructor(private playerSettings: PlayerSettings) {}
@@ -132,9 +138,10 @@ export class TwitchAssembler implements Assembler {
   }
 
   public assembleVideo(): void {
+    this.overlay = createDanmakuOverlay(this.canvas);
     this.playController = PlayerController.createTwitch(
       this.video,
-      this.canvas,
+      this.overlay,
       this.anchorButtonElement,
       this.chatContainer,
       GlobalDocuments.create([document]),
@@ -143,9 +150,10 @@ export class TwitchAssembler implements Assembler {
   }
 
   public assemble7tv(): void {
+    this.overlay = createDanmakuOverlay(this.canvas);
     this.playController = PlayerController.createTwitch7tvLive(
       this.video,
-      this.canvas,
+      this.overlay,
       this.anchorButtonElement,
       this.chatContainer,
       GlobalDocuments.create([document]),
@@ -158,6 +166,8 @@ export class TwitchAssembler implements Assembler {
       this.playController.remove();
       this.playController = undefined;
     }
+    this.overlay?.remove();
+    this.overlay = undefined;
   }
 }
 

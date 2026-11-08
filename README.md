@@ -14,19 +14,19 @@ Turn **Kick** live and VOD chat into scrolling danmaku (bullet comments). [Engli
 - **表情放大**：表情按字号的 1.4 倍显示
 - **干净**：自动跳过被管理员删除的消息、「新消息」分隔线、回复引用和时间戳
 - **随心调**：字号、速度、透明度、密度、字体、粗细都能改；支持关键词 / 正则屏蔽
-- 同样支持 **YouTube 直播聊天** 和 **Twitch**
+- **Twitch、YouTube 直播也一样**：同样的弹幕区域、字体描边、表情放大和刷屏排队
 
 ![设置面板](store/screenshot_2.png)
 
 ## 安装（约 1 分钟）
 
-1. 到 [Releases](https://github.com/Feeengyuuu/KickDanmu/releases/latest) 下载 `KickDanmu-v1.0.0.zip`，解压到一个之后不会删掉的文件夹。
+1. 到 [Releases](https://github.com/Feeengyuuu/KickDanmu/releases/latest) 下载最新的 `KickDanmu-v版本号.zip`，解压到一个之后不会删掉的文件夹。
 2. Chrome 地址栏打开 `chrome://extensions`（Edge 打开 `edge://extensions`）。
 3. 打开右上角的 **开发者模式**。
 4. 点 **加载已解压的扩展程序**，选中刚才解压出来的文件夹（文件夹里能直接看到 `manifest.json`）。
-5. 打开任意 Kick 直播间，弹幕就会开始飘。
+5. 打开任意 Kick、Twitch 或 YouTube 直播间，弹幕就会开始飘。
 
-**更新**：下载新版 zip，解压覆盖原来的文件夹，再到扩展页点 KickDanmu 卡片上的刷新按钮。
+**更新**：下载新版 zip，解压覆盖原来的文件夹，再到扩展页点 KickDanmu 卡片上的刷新按钮，最后刷新已经打开的直播页面。
 
 ## 使用
 
@@ -76,7 +76,7 @@ Kick 相关代码都在 `frontend/chrome_extension/content_script/kick/`：
 
 KickDanmu 基于 Yuxuan Xie 的 [DanMage](https://github.com/teststaybaka/danmage) 修改，按 [GPL-3.0-or-later](LICENSE) 发布。
 
-2026 年 10 月的主要改动：重写 Kick 支持（直播 / 回放聊天来源、删除消息过滤、表情尺寸），改为斗鱼风弹幕样式，去掉 DanMage 的登录、云同步和服务器弹幕（YouTube 普通视频与 Crunchyroll 依赖这些功能，因此不再支持），更换名称和图标。仓库里的 `backend/` 和 `frontend/web/` 是 DanMage 原有的服务端和网站代码，扩展本身不再使用。
+2026 年 10 月的主要改动：重写 Kick 支持（直播 / 回放聊天来源、删除消息过滤、表情尺寸），改为斗鱼风弹幕样式，去掉 DanMage 的登录、云同步和服务器弹幕（YouTube 普通视频与 Crunchyroll 依赖这些功能，因此不再支持），更换名称和图标。2026 年 11 月：Twitch 和 YouTube 直播聊天改用和 Kick 相同的弹幕区域、字号、表情放大和刷屏排队。仓库里的 `backend/` 和 `frontend/web/` 是 DanMage 原有的服务端和网站代码，扩展本身不再使用。
 
 KickDanmu 是独立项目，与 Kick、斗鱼均无关联。
 
@@ -84,9 +84,9 @@ KickDanmu 是独立项目，与 Kick、斗鱼均无关联。
 
 ## English
 
-**KickDanmu** shows Kick chat as scrolling danmaku over the player, in a bold, outlined style that stays readable on bright scenes. It works on live streams and VODs (synced to the VOD timeline and playback rate), draws emotes larger, and skips messages deleted by moderators. YouTube live chat and Twitch also work. No sign-in, no tracking, settings stay in your browser.
+**KickDanmu** shows Kick chat as scrolling danmaku over the player, in a bold, outlined style that stays readable on bright scenes. It works on live streams and VODs (synced to the VOD timeline and playback rate), draws emotes larger, and skips messages deleted by moderators. Twitch and YouTube live chat get the same danmaku. No sign-in, no tracking, settings stay in your browser.
 
-**Install:** download `KickDanmu-v1.0.0.zip` from [Releases](https://github.com/Feeengyuuu/KickDanmu/releases/latest) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the unzipped folder.
+**Install:** download the latest `KickDanmu-vX.Y.Z.zip` from [Releases](https://github.com/Feeengyuuu/KickDanmu/releases/latest) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the unzipped folder.
 
 **Settings:** hover the player and click the danmaku button at the bottom right of the controls.
 

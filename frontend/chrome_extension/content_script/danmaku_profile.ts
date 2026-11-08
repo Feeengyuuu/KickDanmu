@@ -23,14 +23,14 @@ export function keepDisplaySettings(
   return displaySettings;
 }
 
-export function createKickDisplaySettings(
+export function createLiveDisplaySettings(
   displaySettings: DisplaySettings,
 ): DisplaySettings {
   return {
     ...displaySettings,
     fontSize: displaySettings.fontSize * 1.2,
     opacity: 80,
-    // Kick's dedicated canvas is already the top region of the player.
+    // The dedicated overlay is already the top region of the player.
     topMargin: 0,
     bottomMargin: 0,
   };
@@ -41,8 +41,9 @@ export let DEFAULT_DANMAKU_PROFILE: DanmakuProfile = {
   followPlaybackRate: false,
 };
 
-export let KICK_DANMAKU_PROFILE: DanmakuProfile = {
-  transformDisplaySettings: createKickDisplaySettings,
+// Shared by Kick, Twitch and YouTube live chat.
+export let LIVE_DANMAKU_PROFILE: DanmakuProfile = {
+  transformDisplaySettings: createLiveDisplaySettings,
   followPlaybackRate: true,
   chatPacing: {
     intervalMs: 80,

@@ -7,7 +7,8 @@ import { GlobalDocuments } from "../common/global_documents";
 import { ControlPanel } from "../control_panel";
 import { ControlPanelPeriodicAttacher } from "../control_panel_attacher";
 import { DanmakuCanvasController } from "../danmaku_canvas/danmaku_canvas_controller";
-import { KICK_DANMAKU_PROFILE } from "../danmaku_profile";
+import { createDanmakuOverlay } from "../danmaku_canvas/danmaku_overlay";
+import { LIVE_DANMAKU_PROFILE } from "../danmaku_profile";
 import { PlayerController } from "../player_controller";
 import { Assembler } from "../refresher";
 import { NoopChatWindowToggler } from "../chat_window_toggler";
@@ -25,26 +26,6 @@ import { readKickVodTimestamp } from "./kick_timestamp";
 import { KickVodApiChatPool } from "./kick_vod_chat_pool";
 
 export let KICK_CHAT_ELEMENT_INDEX = 2;
-
-export function createKickDanmakuCanvas(
-  playerSurface: HTMLElement,
-  heightPercent = KICK_DANMAKU_PROFILE.canvasHeightPercent ?? 100,
-): HTMLDivElement {
-  let canvas = document.createElement("div");
-  canvas.className = "kickdanmu-canvas";
-  canvas.style.position = "absolute";
-  canvas.style.top = "0";
-  canvas.style.left = "0";
-  canvas.style.width = "100%";
-  canvas.style.height = `${heightPercent}%`;
-  canvas.style.overflow = "hidden";
-  canvas.style.pointerEvents = "none";
-  canvas.style.zIndex = "10";
-  // Keep the overlay before the video so it never occupies
-  // video.nextElementSibling, which Kick uses for its controls.
-  playerSurface.prepend(canvas);
-  return canvas;
-}
 
 /**
  * Finds the element the settings button is inserted before: the first
@@ -124,14 +105,14 @@ export function createKickPlayerController(
       playerSettings,
       blockPatternTester,
       new KickChatContentBuilder(),
-      KICK_DANMAKU_PROFILE.transformDisplaySettings,
+      LIVE_DANMAKU_PROFILE.transformDisplaySettings,
     ),
     NoopChatWindowToggler.create(),
     controlPanel,
     ControlPanelPeriodicAttacher.create(controlPanel, anchorElementSelectFn),
     chatPool,
-    KICK_DANMAKU_PROFILE.followPlaybackRate,
-    KICK_DANMAKU_PROFILE.chatPacing,
+    LIVE_DANMAKU_PROFILE.followPlaybackRate,
+    LIVE_DANMAKU_PROFILE.chatPacing,
     isVod,
   );
 }
@@ -204,7 +185,7 @@ export class KickAssembler implements Assembler {
       new KickChatContentBuilder(),
       this.playerSettings.blockSettings,
     );
-    this.canvas = createKickDanmakuCanvas(this.playerSurface);
+    this.canvas = createDanmakuOverlay(this.playerSurface);
     let chatPool = createKickChatPool({
       chatContainer: this.chatContainer,
       vodRoute: this.vodRoute,

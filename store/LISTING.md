@@ -7,7 +7,7 @@ Edge 商店（免费）：https://partner.microsoft.com/dashboard/microsoftedge
 
 | 项目 | 文件 |
 |---|---|
-| 扩展包 | Release 里的 `KickDanmu-v1.0.0.zip` |
+| 扩展包 | Release 里最新的 `KickDanmu-vX.Y.Z.zip` |
 | 商店图标 128×128 | `frontend/chrome_extension/image/app_icon.png` |
 | 截图 1280×800 | `store/screenshot_1.png`、`store/screenshot_2.png` |
 | 小宣传图 440×280 | `store/promo_tile_440x280.png` |
@@ -32,7 +32,7 @@ Edge 商店（免费）：https://partner.microsoft.com/dashboard/microsoftedge
 【干净】自动跳过被管理员删除的消息、「新消息」分隔线、回复引用和时间戳
 【随心调】字号、速度、透明度、密度、字体、粗细都能改，支持关键词 / 正则屏蔽
 
-同样支持 YouTube 直播聊天和 Twitch。
+Twitch、YouTube 直播也是同样的弹幕效果。
 
 使用方法：把鼠标移到播放器上，点控制栏右下角的弹幕按钮打开设置。
 
@@ -52,7 +52,7 @@ Turn Kick live and VOD chat into scrolling danmaku (bullet comments).
 - Skips messages deleted by moderators, dividers, reply quotes and timestamps
 - Adjustable size, speed, opacity, density, font and weight; keyword / regex block rules
 
-Also works with YouTube live chat and Twitch.
+Twitch and YouTube live chat get the same danmaku.
 
 Hover the player and click the danmaku button at the bottom right of the controls to open settings.
 

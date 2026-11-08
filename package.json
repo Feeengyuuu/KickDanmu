@@ -1,6 +1,6 @@
 {
   "name": "kickdanmu",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "KickDanmu: Chrome extension that shows Kick chat as scrolling danmaku (bullet comments). Fork of DanMage.",
   "repository": {
     "type": "git",

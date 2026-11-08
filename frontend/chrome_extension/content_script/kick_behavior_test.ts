@@ -1,26 +1,60 @@
 import {
   DisplaySettings,
   DistributionStyle,
+  PlayerSettings,
 } from "../../../interface/player_settings";
 import { ChatEntry } from "../../../interface/chat_entry";
 import {
   ChatContentBuilder,
   KickChatContentBuilder,
+  TwitchChatContentBuilder,
 } from "./common/chat_content_builder";
 import { OnPageChatPool } from "./chat_pool";
 import { MockBlockPatternTester } from "./common/mocks";
 import { DanmakuCanvasController } from "./danmaku_canvas/danmaku_canvas_controller";
 import { DanmakuElement } from "./danmaku_canvas/danmaku_element";
-import { createKickDisplaySettings } from "./danmaku_profile";
-import {
-  createKickDanmakuCanvas,
-  KickAssembler,
-} from "./kick/kick_assembler";
+import { createDanmakuOverlay } from "./danmaku_canvas/danmaku_overlay";
+import { createLiveDisplaySettings } from "./danmaku_profile";
+import { KickAssembler } from "./kick/kick_assembler";
 import { isKickVodPath, parseKickVodRoute } from "./kick/kick_routes";
 import { PlayerController } from "./player_controller";
-import { Assembler, Refresher } from "./refresher";
+import {
+  Assembler,
+  Refresher,
+  TwitchAssembler,
+  YouTubeAssembler,
+} from "./refresher";
 import { TEST_RUNNER } from "@selfage/puppeteer_test_runner";
 import { assertThat, eq, gt, lt } from "@selfage/test_matcher";
+
+// The control panel reads its labels through chrome.i18n, which test pages lack.
+function stubChromeI18n(): void {
+  let global = window as any;
+  global.chrome = global.chrome ?? {};
+  global.chrome.i18n = global.chrome.i18n ?? {
+    getMessage: (key: string) => key,
+  };
+}
+
+function createLivePlayerSettings(): PlayerSettings {
+  return {
+    displaySettings: {
+      enable: true,
+      speed: 200,
+      opacity: 80,
+      fontSize: 25,
+      density: 100,
+      topMargin: 0,
+      bottomMargin: 0,
+      fontWeight: 600,
+      fontFamily: "Arial",
+      enableInteraction: false,
+      showChatWindow: true,
+      distributionStyle: DistributionStyle.RandomDistributionStyle,
+    },
+    blockSettings: { blockPatterns: [] },
+  };
+}
 
 function getTransitionDuration(element: DanmakuElement): number {
   return Number(element.body.style.transition.split(" ")[1].slice(0, -1));
@@ -43,7 +77,7 @@ TEST_RUNNER.run({
         };
 
         // Execute
-        let kickSettings = createKickDisplaySettings(savedSettings);
+        let kickSettings = createLiveDisplaySettings(savedSettings);
 
         // Verify
         assertThat(kickSettings.fontSize, eq(30), "Kick font size");
@@ -76,7 +110,7 @@ TEST_RUNNER.run({
             content:
               '<span>Kick chat</span><img alt="Kick emote" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">',
           },
-          createKickDisplaySettings,
+          createLiveDisplaySettings,
         );
 
         // Verify
@@ -131,7 +165,7 @@ TEST_RUNNER.run({
             content:
               '<span class="leading-[1.55] font-normal">hi <span class="relative mx-px inline-block h-[1.2em] align-middle w-[calc(var(--chatroom-font-size)*28/13)]" data-emote-id="6316000" data-emote-name="cat"><div class="absolute top-1/2 left-0 -translate-y-1/2" data-state="closed" style="height: calc(var(--chatroom-font-size)*28/13); width: calc(var(--chatroom-font-size)*28/13);"><img class="h-full w-full" alt="cat" draggable="false" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="></div></span></span>',
           },
-          createKickDisplaySettings,
+          createLiveDisplaySettings,
         );
         element.body.style.visibility = "visible";
         page.append(element.body);
@@ -143,6 +177,72 @@ TEST_RUNNER.run({
           Math.round(wrapper.getBoundingClientRect().width),
           eq(42),
           "reserved emote width",
+        );
+        assertThat(
+          Math.round(emote.getBoundingClientRect().width),
+          eq(42),
+          "rendered emote width",
+        );
+        assertThat(
+          Math.round(emote.getBoundingClientRect().height),
+          eq(42),
+          "rendered emote height",
+        );
+        element.remove();
+        page.remove();
+      },
+    },
+    {
+      name: "SizesTheWholeTwitchEmoteButtonToTheEnlargedEmote",
+      execute: () => {
+        // Prepare: emote markup captured from twitch.tv on 2026-11-08 (class
+        // hashes shortened), with Twitch's CSS that boxes it at 28px. The box
+        // right around the image uses !important.
+        let page = document.createElement("div");
+        page.innerHTML = `<style>
+          .twitch-page .box { display: flex; width: 28px; height: 28px; padding: 0; border: 0; }
+          .twitch-page .inner { display: flex !important; width: 28px !important; height: 28px !important; }
+          .twitch-page img { display: block; max-width: 100%; max-height: 100%; }
+        </style>`;
+        page.className = "twitch-page";
+        document.body.append(page);
+        let element = new DanmakuElement(
+          window,
+          new MockBlockPatternTester(),
+          new TwitchChatContentBuilder(),
+          {
+            speed: 200,
+            opacity: 35,
+            fontSize: 25,
+            fontWeight: 400,
+            fontFamily: "Arial",
+            enableInteraction: false,
+            showUserName: true,
+          },
+          {
+            content:
+              '<div class="chat-line__message"><span class="text-fragment">hi </span><span class="chat-line__message--emote-button"><div class="box"><div class="box"><button class="box"><div class="box inner"><img class="image chat-line__message--emote" alt="Kappa" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="></div></button></div></div></span></div>',
+          },
+          createLiveDisplaySettings,
+        );
+        element.body.style.visibility = "visible";
+        page.append(element.body);
+
+        // Verify
+        let button = element.body.querySelector(
+          ".chat-line__message--emote-button",
+        );
+        let imageBox = element.body.querySelector(".inner");
+        let emote = element.body.querySelector("img");
+        assertThat(
+          Math.round(button.getBoundingClientRect().width),
+          eq(42),
+          "reserved emote width",
+        );
+        assertThat(
+          Math.round(imageBox.getBoundingClientRect().width),
+          eq(42),
+          "box around the image",
         );
         assertThat(
           Math.round(emote.getBoundingClientRect().width),
@@ -374,7 +474,7 @@ TEST_RUNNER.run({
         playerSurface.style.width = "600px";
         playerSurface.style.height = "400px";
         document.body.append(playerSurface);
-        let canvas = createKickDanmakuCanvas(playerSurface);
+        let canvas = createDanmakuOverlay(playerSurface);
         let playerSettings = {
           displaySettings: {
             enable: true,
@@ -409,9 +509,9 @@ TEST_RUNNER.run({
               chatEntry,
               blockPatternTester,
               contentBuilder,
-              createKickDisplaySettings,
+              createLiveDisplaySettings,
             ),
-          createKickDisplaySettings,
+          createLiveDisplaySettings,
         );
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
@@ -439,7 +539,7 @@ TEST_RUNNER.run({
         playerSurface.style.width = "600px";
         playerSurface.style.height = "400px";
         document.body.append(playerSurface);
-        let canvas = createKickDanmakuCanvas(playerSurface);
+        let canvas = createDanmakuOverlay(playerSurface);
         let controller = new DanmakuCanvasController(
           () => 0.999,
           canvas,
@@ -467,9 +567,9 @@ TEST_RUNNER.run({
                 extractContent: (content) => content,
                 build: (chatEntry) => chatEntry.content,
               },
-              createKickDisplaySettings,
+              createLiveDisplaySettings,
             ),
-          createKickDisplaySettings,
+          createLiveDisplaySettings,
         );
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
@@ -505,6 +605,105 @@ TEST_RUNNER.run({
         );
         controller.remove();
         playerSurface.remove();
+      },
+    },
+    {
+      name: "DrawsYouTubeLiveChatInTheTopRegionOfThePlayer",
+      execute: () => {
+        // Prepare: a live watch page with the chat iframe.
+        stubChromeI18n();
+        let page = document.createElement("div");
+        page.innerHTML = `<div id="movie_player" style="position: relative; width: 640px; height: 360px;"><div class="html5-video-container"><video></video></div><div class="ytp-right-controls"><button class="ytp-settings-button"></button></div></div><div id="chat-container"></div><div id="panels-full-bleed-container"></div><iframe id="chatframe"></iframe>`;
+        document.body.prepend(page);
+        let chatFrame = page.querySelector("#chatframe") as HTMLIFrameElement;
+        chatFrame.contentDocument.body.innerHTML = `<div id="chat"><div id="items"></div></div>`;
+        let player = page.querySelector("#movie_player") as HTMLElement;
+        let assembler = new YouTubeAssembler(createLivePlayerSettings());
+
+        // Execute
+        assembler.queryElements();
+        let canAssemble = assembler.canAssemble();
+        assembler.assemble();
+
+        // Verify
+        assertThat(canAssemble, eq(true), "live chat found");
+        let overlay = player.firstElementChild as HTMLElement;
+        assertThat(overlay.className, eq("kickdanmu-canvas"), "overlay");
+        assertThat(
+          overlay.getBoundingClientRect().height,
+          eq(108),
+          "top 30% of the player",
+        );
+
+        // Execute
+        assembler.remove();
+
+        // Verify
+        assertThat(
+          player.querySelector(".kickdanmu-canvas"),
+          eq(null),
+          "overlay removed",
+        );
+        page.remove();
+      },
+    },
+    {
+      name: "SkipsYouTubeVideosWithoutLiveChat",
+      execute: () => {
+        // Prepare
+        stubChromeI18n();
+        let page = document.createElement("div");
+        page.innerHTML = `<div id="movie_player" style="position: relative; width: 640px; height: 360px;"><video></video><button class="ytp-settings-button"></button></div>`;
+        document.body.prepend(page);
+        let assembler = new YouTubeAssembler(createLivePlayerSettings());
+
+        // Execute
+        assembler.queryElements();
+
+        // Verify
+        assertThat(assembler.canAssemble(), eq(false), "no live chat");
+        page.remove();
+      },
+    },
+    {
+      name: "DrawsTwitchChatInTheTopRegionOfThePlayer",
+      execute: () => {
+        // Prepare: the settings button sits four levels below the anchor.
+        stubChromeI18n();
+        let page = document.createElement("div");
+        page.innerHTML = `<div class="video-player__container" style="position: relative; width: 640px; height: 360px;"><video></video><div><div><div><div><button data-a-target="player-settings-button"></button></div></div></div></div></div><div class="chat-scrollable-area__message-container"></div>`;
+        document.body.prepend(page);
+        let player = page.querySelector(".video-player__container");
+        let assembler = new TwitchAssembler(createLivePlayerSettings());
+
+        // Execute
+        let elements = assembler.queryElements();
+        assembler.assemble();
+
+        // Verify
+        assertThat(
+          elements.every((element) => !!element),
+          eq(true),
+          "player, video, chat and anchor found",
+        );
+        let overlay = player.firstElementChild as HTMLElement;
+        assertThat(overlay.className, eq("kickdanmu-canvas"), "overlay");
+        assertThat(
+          overlay.getBoundingClientRect().height,
+          eq(108),
+          "top 30% of the player",
+        );
+
+        // Execute
+        assembler.remove();
+
+        // Verify
+        assertThat(
+          player.querySelector(".kickdanmu-canvas"),
+          eq(null),
+          "overlay removed",
+        );
+        page.remove();
       },
     },
     {
@@ -1952,7 +2151,7 @@ TEST_RUNNER.run({
         assertThat(elements[0], eq(fullscreenElement), "danmaku surface");
         assertThat(elements[1], eq(video), "Kick video");
         assertThat(elements[2], eq(chatContainer), "Kick chat container");
-        let canvas = createKickDanmakuCanvas(fullscreenElement);
+        let canvas = createDanmakuOverlay(fullscreenElement);
         assertThat(
           canvas.parentElement,
           eq(fullscreenElement),
