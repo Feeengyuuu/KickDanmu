@@ -59,6 +59,9 @@
   "showChatWindowOption": {
     "message": "YouTubeチャットを表示／非表示"
   },
+  "blockKickAdsOption": {
+    "message": "Kickの動画広告をブロック（再読み込み後に反映）"
+  },
   "blockRuleInputPlaceHolder": {
     "message": "新しいルール"
   },

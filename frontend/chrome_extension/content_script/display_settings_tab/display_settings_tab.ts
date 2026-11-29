@@ -20,6 +20,11 @@ import {
   TOP_MARGIN_RANGE,
 } from "../common/defaults";
 import { TAB_SIDE_PADDING } from "../common/styles";
+import {
+  KICK_AD_BLOCK_DEFAULT,
+  readKickAdBlockEnabled,
+  saveKickAdBlockEnabled,
+} from "../kick/kick_ad_block";
 import { Dropdown } from "./dropdown";
 import { Slider } from "./slider";
 import { ENTRY_PADDING_TOP_STYLE, INPUT_WIDTH, LABEL_STYLE } from "./styles";
@@ -55,6 +60,18 @@ export class DisplaySettingsTab extends EventEmitter {
 
   public constructor(private displaySettings: DisplaySettings) {
     super();
+    // Kick only. Saved on its own because the page-world script reads it
+    // before a stream starts, so a change applies to the next stream loaded.
+    let kickOptions = new Array<HTMLElement>();
+    if (location.hostname === "kick.com") {
+      let blockAdsOption = SwitchCheckbox.create(
+        chrome.i18n.getMessage("blockKickAdsOption"),
+        KICK_AD_BLOCK_DEFAULT,
+        readKickAdBlockEnabled(),
+      );
+      blockAdsOption.on("change", (value) => saveKickAdBlockEnabled(value));
+      kickOptions.push(blockAdsOption.body);
+    }
     this.body = E.div(
       {
         class: "display-settings-tab-container",
@@ -84,6 +101,7 @@ export class DisplaySettingsTab extends EventEmitter {
           displaySettings.enableInteraction,
         ),
       ).body,
+      ...kickOptions,
       assign(
         this.opacityOption,
         Slider.create(

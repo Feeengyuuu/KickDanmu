@@ -63,6 +63,7 @@ try {
     "image/icon_32.png",
     "image/icon_48.png",
     "content_script/index.js",
+    "content_script/kick_ad_block.js",
     "_locales/en/messages.json",
     "_locales/zh_CN/messages.json"
   )
@@ -81,6 +82,7 @@ try {
   $destinationDirectory = Join-Path $outputPath "content_script"
   New-Item -ItemType Directory -Path $destinationDirectory | Out-Null
   Copy-Item -LiteralPath (Get-RepoChildPath "content_script/index.js") -Destination $destinationDirectory
+  Copy-Item -LiteralPath (Get-RepoChildPath "content_script/kick_ad_block.js") -Destination $destinationDirectory
 
   $buildSucceeded = $true
   Write-Host "Built unpacked Chrome extension: $outputPath"

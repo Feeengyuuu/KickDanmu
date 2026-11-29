@@ -79,6 +79,10 @@
     "message": "Show/Hide YouTube live chat window",
     "description": "Explain the option to show or hide chat window."
   },
+  "blockKickAdsOption": {
+    "message": "Block Kick video ads (applies after reload)",
+    "description": "Explain the option to keep Kick from inserting video ads into streams. It takes effect for the next stream loaded."
+  },
   "blockRuleInputPlaceHolder": {
     "message": "New block rule",
     "description": "Place holder for the input to add new a block rule."

@@ -15,6 +15,16 @@
   "content_scripts": [
     {
       "matches": [
+        "https://kick.com/*"
+      ],
+      "js": [
+        "content_script/kick_ad_block.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
         "https://kick.com/*",
         "https://www.youtube.com/*",
         "https://www.twitch.tv/*"

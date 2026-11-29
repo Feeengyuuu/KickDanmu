@@ -1,6 +1,8 @@
 entries:
   - source: frontend/chrome_extension/content_script/main_prod
     output: content_script/index
+  - source: frontend/chrome_extension/content_script/kick_ad_block_main
+    output: content_script/kick_ad_block
 extraAssets:
   - from: frontend/chrome_extension/manifest.json
     to: manifest.json

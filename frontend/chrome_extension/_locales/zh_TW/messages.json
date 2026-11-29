@@ -59,6 +59,9 @@
   "showChatWindowOption": {
     "message": "顯示/隱藏YouTube直播聊天室"
   },
+  "blockKickAdsOption": {
+    "message": "封鎖 Kick 影片廣告（重新整理後生效）"
+  },
   "blockRuleInputPlaceHolder": {
     "message": "新的屏蔽規則"
   },

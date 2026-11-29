@@ -15,6 +15,7 @@ Turn **Kick** live and VOD chat into scrolling danmaku (bullet comments). [Engli
 - **干净**：自动跳过被管理员删除的消息、「新消息」分隔线、回复引用和时间戳
 - **随心调**：字号、速度、透明度、密度、字体、粗细都能改；支持关键词 / 正则屏蔽
 - **Twitch、YouTube 直播也一样**：同样的弹幕区域、字体描边、表情放大和刷屏排队
+- **屏蔽 Kick 视频广告**：让 Kick 不往直播流里插入片头和中插视频广告，画质不受影响；可在设置面板里关闭
 
 ![设置面板](store/screenshot_2.png)
 
@@ -32,7 +33,7 @@ Turn **Kick** live and VOD chat into scrolling danmaku (bullet comments). [Engli
 
 把鼠标移到播放器上，控制栏右下角会多出一个弹幕按钮，点开就是设置面板：
 
-- **样式设置**：开关弹幕、不透明度、滚动速度、字体大小、字体粗细、弹幕密度、上下留白、字体、是否显示用户名、悬停暂停
+- **样式设置**：开关弹幕、不透明度、滚动速度、字体大小、字体粗细、弹幕密度、上下留白、字体、是否显示用户名、悬停暂停；在 Kick 上还有「屏蔽 Kick 视频广告」开关（默认开启，改动后刷新页面生效）
 - **屏蔽设置**：按关键词或正则表达式屏蔽弹幕
 
 设置按网站分别保存在你自己的浏览器里。
@@ -42,6 +43,7 @@ Turn **Kick** live and VOD chat into scrolling danmaku (bullet comments). [Engli
 - 不需要登录，不收集、不上传任何数据，没有统计或广告代码。
 - 设置只保存在浏览器本地。
 - 唯一的网络请求是 Kick 自己的公开聊天接口（回放时、以及页面上没有聊天列表时，用来读取聊天记录）。
+- 屏蔽广告不会多发任何请求：只是把 Kick 网页自己发出的播放请求里「广告组件是否已加载」改成未加载，Kick 就不会往视频流里插广告。
 
 详见 [PRIVACY.md](PRIVACY.md)。
 
@@ -84,7 +86,7 @@ KickDanmu 是独立项目，与 Kick、斗鱼均无关联。
 
 ## English
 
-**KickDanmu** shows Kick chat as scrolling danmaku over the player, in a bold, outlined style that stays readable on bright scenes. It works on live streams and VODs (synced to the VOD timeline and playback rate), draws emotes larger, and skips messages deleted by moderators. Twitch and YouTube live chat get the same danmaku. No sign-in, no tracking, settings stay in your browser.
+**KickDanmu** shows Kick chat as scrolling danmaku over the player, in a bold, outlined style that stays readable on bright scenes. It works on live streams and VODs (synced to the VOD timeline and playback rate), draws emotes larger, and skips messages deleted by moderators. Twitch and YouTube live chat get the same danmaku. On Kick it also keeps pre-roll and mid-roll video ads out of the stream (a switch in the settings panel, on by default). No sign-in, no tracking, settings stay in your browser.
 
 **Install:** download the latest `KickDanmu-vX.Y.Z.zip` from [Releases](https://github.com/Feeengyuuu/KickDanmu/releases/latest) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the unzipped folder.
 
