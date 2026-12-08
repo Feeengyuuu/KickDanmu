@@ -3,6 +3,7 @@ import { GlobalDocuments } from "./common/global_documents";
 import { createDanmakuOverlay } from "./danmaku_canvas/danmaku_overlay";
 import { KICK_CHAT_ELEMENT_INDEX, KickAssembler } from "./kick/kick_assembler";
 import { PlayerController } from "./player_controller";
+import { YouTubeBackgroundChat } from "./youtube_background_chat";
 
 export interface Assembler {
   queryElements: () => Element[];
@@ -37,7 +38,10 @@ export class YouTubeAssembler implements Assembler {
   private overlay: HTMLDivElement;
   private playController: PlayerController;
 
-  public constructor(private playerSettings: PlayerSettings) {}
+  public constructor(
+    private playerSettings: PlayerSettings,
+    private backgroundChat = new YouTubeBackgroundChat(window),
+  ) {}
 
   public queryElements(): Element[] {
     this.canvas = document.getElementById("movie_player");
@@ -45,11 +49,22 @@ export class YouTubeAssembler implements Assembler {
     this.anchorButtonElement = document.querySelector(".ytp-settings-button");
     let chatIframe = document.getElementById("chatframe") as HTMLIFrameElement;
     if (!chatIframe) {
+      this.backgroundChat.remove();
       this.chatContainer = undefined;
       return [this.canvas, this.video, this.anchorButtonElement];
     } else {
-      this.iframeDocument = chatIframe.contentDocument;
-      this.chatContainer = this.iframeDocument.querySelector("#chat #items");
+      if (chatIframe.closest("ytd-live-chat-frame")?.hasAttribute("collapsed")) {
+        // The viewer closed the chat panel, which blanks its iframe. Read the
+        // same chat from a hidden copy instead.
+        this.iframeDocument =
+          this.canvas && this.video
+            ? this.backgroundChat.ensure(this.canvas, this.video)
+            : undefined;
+      } else {
+        this.backgroundChat.remove();
+        this.iframeDocument = chatIframe.contentDocument;
+      }
+      this.chatContainer = this.iframeDocument?.querySelector("#chat #items");
       this.chatWindowContainer1 = document.getElementById("chat-container");
       this.chatWindowContainer2 = document.getElementById(
         "panels-full-bleed-container",

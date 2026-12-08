@@ -24,6 +24,11 @@ import {
   TwitchAssembler,
   YouTubeAssembler,
 } from "./refresher";
+import {
+  YouTubeBackgroundChat,
+  createYouTubeChatUrl,
+  parseYouTubeChatSource,
+} from "./youtube_background_chat";
 import { TEST_RUNNER } from "@selfage/puppeteer_test_runner";
 import { assertThat, eq, gt, lt } from "@selfage/test_matcher";
 
@@ -645,6 +650,90 @@ TEST_RUNNER.run({
           "overlay removed",
         );
         page.remove();
+      },
+    },
+    {
+      name: "ReadsYouTubeChatFromAHiddenCopyWhileTheChatPanelIsClosed",
+      execute: async () => {
+        // Prepare: a watch page whose chat panel was closed by the viewer.
+        // YouTube keeps the iframe but blanks it and marks the panel collapsed.
+        stubChromeI18n();
+        let page = document.createElement("div");
+        page.innerHTML = `<div id="movie_player" style="position: relative; width: 640px; height: 360px;"><div class="html5-video-container"><video></video></div><div class="ytp-right-controls"><button class="ytp-settings-button"></button></div></div><div id="chat-container"><ytd-live-chat-frame collapsed><iframe id="chatframe"></iframe></ytd-live-chat-frame></div><div id="panels-full-bleed-container"></div>`;
+        document.body.prepend(page);
+        let player = page.querySelector("#movie_player") as HTMLElement;
+        let fetchedUrls = new Array<string>();
+        let assembler = new YouTubeAssembler(
+          createLivePlayerSettings(),
+          new YouTubeBackgroundChat(window, async (url) => {
+            fetchedUrls.push(url);
+            return `{"liveChatRenderer":{"continuations":[{"reloadContinuationData":{"continuation":"abc%3D"}}],"isReplay":true}}`;
+          }),
+        );
+
+        try {
+          // Execute: the first query starts the lookup, the second one uses it.
+          assembler.queryElements();
+          await new Promise<void>((resolve) => setTimeout(resolve, 0));
+          assembler.queryElements();
+
+          // Verify
+          assertThat(fetchedUrls.length, eq(1), "watch page looked up once");
+          let frame = player.querySelector(
+            `.${YouTubeBackgroundChat.FRAME_CLASS}`,
+          ) as HTMLIFrameElement;
+          assertThat(
+            frame.getAttribute("src"),
+            eq("/live_chat_replay?continuation=abc%253D"),
+            "hidden chat replay url",
+          );
+          assertThat(
+            getComputedStyle(frame).pointerEvents,
+            eq("none"),
+            "hidden chat lets player clicks through",
+          );
+          assertThat(
+            assembler.canAssemble(),
+            eq(false),
+            "waits for the hidden chat to load",
+          );
+
+          // Execute: the viewer opens the chat panel again.
+          page.querySelector("ytd-live-chat-frame").removeAttribute("collapsed");
+          let chatFrame = page.querySelector("#chatframe") as HTMLIFrameElement;
+          chatFrame.contentDocument.body.innerHTML = `<div id="chat"><div id="items"></div></div>`;
+          assembler.queryElements();
+
+          // Verify
+          assertThat(
+            player.querySelector(`.${YouTubeBackgroundChat.FRAME_CLASS}`),
+            eq(null),
+            "hidden chat removed",
+          );
+          assertThat(assembler.canAssemble(), eq(true), "native chat used");
+        } finally {
+          assembler.remove();
+          page.remove();
+        }
+      },
+    },
+    {
+      name: "FindsNoYouTubeChatSourceOnVideosWithoutChat",
+      execute: () => {
+        assertThat(
+          parseYouTubeChatSource(`{"videoDetails":{}}`),
+          eq(undefined),
+          "no chat",
+        );
+        let live = parseYouTubeChatSource(
+          `{"liveChatRenderer":{"continuations":[{"reloadContinuationData":{"continuation":"xyz"}}]}}`,
+        );
+        assertThat(live.isReplay, eq(false), "live chat");
+        assertThat(
+          createYouTubeChatUrl(live),
+          eq("/live_chat?continuation=xyz"),
+          "live chat url",
+        );
       },
     },
     {
